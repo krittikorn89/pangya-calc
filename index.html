@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pangya Calc GeMiNi </title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 30px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .btn-reset {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .result-card {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .result-card .label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .result-card .value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+    .result-card .value.angle {
+      color: var(--accent);
+    }
+    .result-card .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .seg-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .mode-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .club-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .club-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .club-box.active {
+      border-color: var(--accent-2);
+      background: rgba(34, 197, 94, 0.1);
+    }
+    .club-box .cname {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .club-box.active .cname { color: var(--accent-2); }
+    .club-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .toggle-pill {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .toggle-pill.active {
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+    }
+
+    /* Compass */
+    .compass-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .compass {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0f172a 45%, #1e293b 100%);
+      border: 2px solid var(--border);
+      touch-action: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .compass-label {
+      position: absolute;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .compass-label.top { top: 6px; color: var(--accent-2); }
+    .compass-label.bottom { bottom: 6px; color: var(--danger); }
+    .compass-label.left { left: 8px; }
+    .compass-label.right { right: 8px; }
+    .arrow-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .arrow-svg {
+      width: 160px;
+      height: 160px;
+    }
+    .wind-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    .btn-scan {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(14, 165, 233, 0.15));
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .btn-scan:active { transform: scale(0.98); }
+
+    /* Modal Scanner */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 { margin: 0; font-size: 15px; }
+    .scan-preview-wrap {
+      position: relative;
+      width: 100%;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 180px;
+    }
+    .scan-preview-wrap canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .scan-stats {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .scan-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent-2); color: #052e16; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-warn { background: var(--warn); color: #451a03; }
+    details summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details[open] summary { margin-bottom: 10px; color: var(--accent); }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .summary-bar {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: var(--card-2);
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Pangya Calc <span class="badge">Pro</span></h1>
+      <button class="btn-reset" onclick="resetInputs()">รีเซ็ตช็อต</button>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-card">
+        <div class="label">แรงตีแนะนำ</div>
+        <div class="value" id="outPower">181.00</div>
+        <div class="sub" id="outPowerPct">เกจ 66.1%</div>
+      </div>
+      <div class="result-card">
+        <div class="label">องศาหมุนตัว (เล็ง)</div>
+        <div class="value angle" id="outAngle">0.00°</div>
+        <div class="sub" id="outDir">ตรงพิน (PB 0.00)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">โหมดช็อต &amp; หน้าไม้จริง (ไม่อิง -20y)</div>
+      <div class="seg-group">
+        <button class="seg-btn active" id="mode-bs" onclick="setMode('bs')">1W Backspin</button>
+        <button class="seg-btn" id="mode-dunk" onclick="setMode('dunk')">Dunk</button>
+        <button class="seg-btn" id="mode-to" onclick="setMode('to')">Tomahawk</button>
+      </div>
+      <div class="mode-hint">1W Backspin = สปินถอยหลัง | Dunk = ดังก์ | Tomahawk = โทมาฮอว์ก</div>
+
+      <div class="club-row">
+        <div class="club-box active" id="club-1w" onclick="selectClub('1w')">
+          <div class="cname">1W (y)</div>
+          <input type="number" id="max1w" value="274" step="0.5" oninput="saveAndCalc()" onclick="event.stopPropagation()" />
+        </div>
+        <div class="club-box" id="club-2w" onclick="selectClub('2w')">
+          <div class="cname">2W (y)</div>
+          <input type="number" id="max2w" value="254" step="0.5" oninput="saveAndCalc()" onclick="event.stopPropagation()" />
+        </div>
+        <div class="club-box" id="club-3w" onclick="selectClub('3w')">
+          <div class="cname">3W (y)</div>
+          <input type="number" id="max3w" value="234" step="0.5" oninput="saveAndCalc()" onclick="event.stopPropagation()" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-pill" id="tog-ps" onclick="toggleOpt('ps')">P.S. (+20y)</div>
+        <div class="toggle-pill" id="tog-double" onclick="toggleOpt('double')">ด้ายเบิ้ลเกจ (+20y)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">ข้อมูลหลุม</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>ระยะหลุม (หลา)</label>
+          <input type="number" id="dist" value="181.14" step="0.01" oninput="calc()" />
+        </div>
+        <div class="field">
+          <label>ความสูง Elevation (m)</label>
+          <input type="number" id="elev" value="-0.30" step="0.01" oninput="calc()" />
+        </div>
+        <div class="field">
+          <label>ลูกเอียง (องศา +/-)</label>
+          <input type="number" id="slope" value="0.0" step="0.1" oninput="calc()" />
+        </div>
+        <div class="field">
+          <label>ความแรงลม (m)</label>
+          <input type="number" id="wind" value="6" min="1" max="15" step="0.5" oninput="calc()" />
+        </div>
+      </div>
+      <div class="summary-bar" id="summaryBar">สูง: -0.30y | ลม: 0.00y | BS: +0.00y</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>เข็มทิศลม (0° บน = ส่งตรง / 180° ล่าง = ต้านตรง)</span>
+      </div>
+
+      <button class="btn-scan" onclick="triggerScan()">
+        📷 สแกนมุมลมอัตโนมัติจากรูปแคปจอ
+      </button>
+      <input type="file" id="scanFile" accept="image/*" style="display:none" onchange="handleScanFile(event)" />
+
+      <div class="compass-wrap">
+        <div class="compass" id="compass">
+          <span class="compass-label top">ส่งตรง 0°</span>
+          <span class="compass-label bottom">ต้านตรง 180°</span>
+          <span class="compass-label left">ซ้าย 90°</span>
+          <span class="compass-label right">ขวา 90°</span>
+          <div class="arrow-container" id="arrowContainer">
+            <svg class="arrow-svg" viewBox="0 0 100 100">
+              <line x1="50" y1="80" x2="50" y2="22" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
+              <polygon points="50,12 40,28 60,28" fill="#38bdf8" />
+            </svg>
+          </div>
+        </div>
+        <div class="wind-controls">
+          <div class="field">
+            <label>มุมลม (0° = ส่งตรง, 90° = ขวา, 180° = ต้านตรง, 270° = ซ้าย)</label>
+            <input type="number" id="windAngle" value="275" min="0" max="360" step="0.5" oninput="syncCompassFromInput(); calc();" />
+          </div>
+          <button class="btn-secondary" style="padding:9px 10px;border-radius:10px;border:none;font-size:12px;font-weight:700;" onclick="flipWind180()">กลับด้าน 180°</button>
+        </div>
+        <div class="mode-hint" id="windDesc" style="color:#38bdf8;font-weight:700;">ลมส่งเฉียงซ้าย 85.0°</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>⚙️ Calibration (ปรับจูนให้ตรงกับเซิร์ฟจริง — บันทึกในเครื่องอัตโนมัติ) <span>▼</span></summary>
+        <div class="cal-grid">
+          <div class="field">
+            <label>ตัวคูณความสูง (x)</label>
+            <input type="number" id="calElev" value="0.95" step="0.01" oninput="saveAndCalc()" />
+          </div>
+          <div class="field">
+            <label>ตัวคูณแรงลมทั่วไป (x)</label>
+            <input type="number" id="calWind" value="1.00" step="0.01" oninput="saveAndCalc()" />
+          </div>
+          <div class="field">
+            <label>ค่า HWI / PB (deg/m)</label>
+            <input type="number" id="calHwi" value="0.24" step="0.01" oninput="saveAndCalc()" />
+          </div>
+          <div class="field">
+            <label>ตัวคูณลูกเอียง (x)</label>
+            <input type="number" id="calSlope" value="0.15" step="0.01" oninput="saveAndCalc()" />
+          </div>
+          <div class="field">
+            <label>ชดเชยระยะตก 1W BS (+y)</label>
+            <input type="number" id="calBsAdd" value="0.0" step="0.5" oninput="saveAndCalc()" />
+          </div>
+          <div class="field">
+            <label>ตัวคูณลม 1W BS (x)</label>
+            <input type="number" id="calBsWind" value="1.08" step="0.01" oninput="saveAndCalc()" />
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Wind Scanner Modal -->
+  <div class="modal-backdrop" id="scanModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔍 วิเคราะห์มุมลมจากภาพ (PCA Precision)</h3>
+        <button class="btn-reset" onclick="closeScanModal()">ปิด</button>
+      </div>
+      <div class="scan-preview-wrap">
+        <canvas id="scanCanvas"></canvas>
+      </div>
+      <div class="scan-stats">
+        <span>มุมที่สแกนได้: <strong id="scanAngleText" style="color:#38bdf8">--</strong></span>
+        <span id="scanConfText" style="color:#94a3b8">พิกเซล: 0</span>
+      </div>
+      <div class="field">
+        <label>ปรับความไวสีฟ้า (Threshold): <span id="threshVal">18</span></label>
+        <input type="range" id="threshRange" min="8" max="45" value="18" oninput="document.getElementById('threshVal').innerText=this.value; runWindDetection();" />
+      </div>
+      <div class="scan-actions">
+        <button class="btn btn-warn" onclick="flipScannedAngle()">กลับด้าน 180°</button>
+        <button class="btn btn-primary" onclick="applyScannedAngle()">นำมุมลมไปใช้</button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;line-height:1.4;">
+        * ระบบจะตัดเฉพาะวงกลมเข็มทิศลมมุมขวาล่าง แล้วใช้สมการแกนหลัก (PCA) + ถ่วงน้ำหนักหัวลูกศร เส้นสีเขียวคือแกนทิศทางลมที่ตรวจจับได้ หากทิศหัว-ท้ายกลับด้าน ให้กด <b>กลับด้าน 180°</b>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      mode: 'bs',
+      club: '1w',
+      ps: false,
+      double: false
+    };
+
+    let lastLoadedImg = null;
+    let detectedAngle = null;
+
+    function loadCal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('pangya_calc_pro_cal') || '{}');
+        ['max1w','max2w','max3w','calElev','calWind','calHwi','calSlope','calBsAdd','calBsWind'].forEach(id => {
+          if (saved[id] !== undefined) document.getElementById(id).value = saved[id];
+        });
+      } catch (e) {}
+    }
+
+    function saveAndCalc() {
+      const data = {};
+      ['max1w','max2w','max3w','calElev','calWind','calHwi','calSlope','calBsAdd','calBsWind'].forEach(id => {
+        data[id] = document.getElementById(id).value;
+      });
+      localStorage.setItem('pangya_calc_pro_cal', JSON.stringify(data));
+      calc();
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      ['bs','dunk','to'].forEach(k => document.getElementById('mode-'+k).classList.toggle('active', k === m));
+      if (m === 'bs') selectClub('1w');
+      calc();
+    }
+
+    function selectClub(c) {
+      state.club = c;
+      ['1w','2w','3w'].forEach(k => document.getElementById('club-'+k).classList.toggle('active', k === c));
+      calc();
+    }
+
+    function toggleOpt(k) {
+      state[k] = !state[k];
+      document.getElementById('tog-'+k).classList.toggle('active', state[k]);
+      calc();
+    }
+
+    function resetInputs() {
+      document.getElementById('dist').value = 180;
+      document.getElementById('elev').value = 0;
+      document.getElementById('slope').value = 0;
+      document.getElementById('wind').value = 1;
+      document.getElementById('windAngle').value = 0;
+      syncCompassFromInput();
+      calc();
+    }
+
+    function flipWind180() {
+      let a = (parseFloat(document.getElementById('windAngle').value) || 0) + 180;
+      a = ((a % 360) + 360) % 360;
+      document.getElementById('windAngle').value = a.toFixed(1);
+      syncCompassFromInput();
+      calc();
+    }
+
+    function syncCompassFromInput() {
+      const angle = parseFloat(document.getElementById('windAngle').value) || 0;
+      document.getElementById('arrowContainer').style.transform = `rotate(${angle}deg)`;
+      const rad = angle * Math.PI / 180;
+      const sin = Math.sin(rad);
+      const cos = Math.cos(rad);
+      const dirText = cos >= 0 ? 'ส่ง' : 'ต้าน';
+      const sideAngle = Math.abs(Math.atan2(Math.abs(sin), Math.abs(cos)) * 180 / Math.PI);
+      const sideText = Math.abs(sin) < 0.02 ? 'ตรง' : (sin > 0 ? 'เฉียงขวา' : 'เฉียงซ้าย');
+      document.getElementById('windDesc').innerText = `ลม${dirText}${sideText} ${sideAngle.toFixed(1)}°`;
+    }
+
+    // Compass drag interaction
+    const compassEl = document.getElementById('compass');
+    let dragging = false;
+    function updateCompassFromEvent(e) {
+      const rect = compassEl.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = clientY - (rect.top + rect.height / 2);
+      let deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+      if (deg < 0) deg += 360;
+      document.getElementById('windAngle').value = deg.toFixed(1);
+      syncCompassFromInput();
+      calc();
+    }
+    compassEl.addEventListener('mousedown', e => { dragging = true; updateCompassFromEvent(e); });
+    window.addEventListener('mousemove', e => { if (dragging) updateCompassFromEvent(e); });
+    window.addEventListener('mouseup', () => dragging = false);
+    compassEl.addEventListener('touchstart', e => { dragging = true; updateCompassFromEvent(e); }, {passive:true});
+    window.addEventListener('touchmove', e => { if (dragging) updateCompassFromEvent(e); }, {passive:true});
+    window.addEventListener('touchend', () => dragging = false);
+
+    function calc() {
+      const dist = parseFloat(document.getElementById('dist').value) || 0;
+      const elev = parseFloat(document.getElementById('elev').value) || 0;
+      const slope = parseFloat(document.getElementById('slope').value) || 0;
+      const wind = parseFloat(document.getElementById('wind').value) || 0;
+      const windAngle = parseFloat(document.getElementById('windAngle').value) || 0;
+
+      const calElev = parseFloat(document.getElementById('calElev').value) || 0.95;
+      const calWind = parseFloat(document.getElementById('calWind').value) || 1.00;
+      const calHwi = parseFloat(document.getElementById('calHwi').value) || 0.24;
+      const calSlope = parseFloat(document.getElementById('calSlope').value) || 0.15;
+      const calBsAdd = parseFloat(document.getElementById('calBsAdd').value) || 0;
+      const calBsWind = parseFloat(document.getElementById('calBsWind').value) || 1.08;
+
+      let clubMax = parseFloat(document.getElementById('max' + state.club).value) || 274;
+      if (state.ps) clubMax += 20;
+      if (state.double) clubMax += 20;
+
+      // 0° top = tailwind (reduces required power), 180° bottom = headwind (increases required power)
+      const rad = windAngle * Math.PI / 180;
+      const headTailCos = Math.cos(rad); // +1 tail, -1 head
+      const crossSin = Math.sin(rad);    // +1 right, -1 left
+
+      const modeWindMult = state.mode === 'bs' ? calBsWind : (state.mode === 'to' ? 1.15 : 1.0);
+      const bsExtra = state.mode === 'bs' ? calBsAdd : 0;
+
+      const elevEffect = elev * calElev;
+      const windDistEffect = -headTailCos * wind * calWind * modeWindMult;
+
+      const reqPower = dist + elevEffect + windDistEffect + bsExtra;
+      const pct = clubMax > 0 ? (reqPower / clubMax) * 100 : 0;
+
+      // Angle deviation (Aim opposite to wind push + slope)
+      const windPushDeg = crossSin * wind * calHwi * modeWindMult * (dist / 200);
+      const slopeDeg = slope * calSlope;
+      const totalDeg = windPushDeg + slopeDeg;
+
+      document.getElementById('outPower').innerText = reqPower.toFixed(2);
+      document.getElementById('outPowerPct').innerText = `เกจ ${pct.toFixed(1)}% (หน้าไม้ ${clubMax}y)`;
+      document.getElementById('outAngle').innerText = `${Math.abs(totalDeg).toFixed(2)}°`;
+
+      const dir = Math.abs(totalDeg) < 0.01 ? 'ตรงพิน' : (totalDeg > 0 ? 'เล็งซ้าย' : 'เล็งขวา');
+      document.getElementById('outDir').innerText = `${dir} (PB ${(Math.abs(totalDeg)/0.21).toFixed(2)})`;
+      document.getElementById('summaryBar').innerText =
+        `สูง: ${elevEffect >= 0 ? '+' : ''}${elevEffect.toFixed(2)}y | ลม: ${windDistEffect >= 0 ? '+' : ''}${windDistEffect.toFixed(2)}y | BS: ${bsExtra >= 0 ? '+' : ''}${bsExtra.toFixed(2)}y`;
+    }
+
+    // === High-Precision Wind Scanner (PCA + Tip Weighting) ===
+    function triggerScan() {
+      document.getElementById('scanFile').click();
+    }
+
+    function handleScanFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          lastLoadedImg = img;
+          document.getElementById('scanModal').classList.add('open');
+          runWindDetection();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function closeScanModal() {
+      document.getElementById('scanModal').classList.remove('open');
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return [h * 360, s * 100, l * 100];
+    }
+
+    function runWindDetection() {
+      if (!lastLoadedImg) return;
+      const img = lastLoadedImg;
+      const canvas = document.getElementById('scanCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Crop bottom-right corner where Pangya wind compass sits
+      const cropX = Math.floor(img.width * 0.78);
+      const cropY = Math.floor(img.height * 0.58);
+      const cropW = img.width - cropX;
+      const cropH = img.height - cropY;
+
+      // Scale preview cleanly
+      const scale = Math.min(1, 320 / cropW);
+      const cw = Math.round(cropW * scale);
+      const ch = Math.round(cropH * scale);
+      canvas.width = cw;
+      canvas.height = ch;
+
+      ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, cw, ch);
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      const data = imgData.data;
+
+      const hueTol = parseInt(document.getElementById('threshRange').value, 10) || 18;
+      const pts = [];
+
+      // Collect cyan/blue arrow pixels (Pangya wind arrow hue ~190-220)
+      for (let y = 0; y < ch; y++) {
+        for (let x = 0; x < cw; x++) {
+          const i = (y * cw + x) * 4;
+          const r = data[i], g = data[i+1], b = data[i+2];
+          const [h, s, l] = rgbToHsl(r, g, b);
+          const isBlueArrow = (h >= 200 - hueTol && h <= 215 + hueTol && s >= 40 && l >= 25 && l <= 80 && b > r + 25);
+          if (isBlueArrow) {
+            pts.push({x, y});
+          }
+        }
+      }
+
+      // Overlay detected pixels lightly
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+      for (const p of pts) {
+        ctx.fillRect(p.x, p.y, 1, 1);
+      }
+
+      if (pts.length < 30) {
+        detectedAngle = null;
+        document.getElementById('scanAngleText').innerText = 'ไม่พบลูกศร (ลองปรับ Threshold)';
+        document.getElementById('scanConfText').innerText = `พิกเซล: ${pts.length}`;
+        return;
+      }
+
+      // Compute centroid
+      let mx = 0, my = 0;
+      for (const p of pts) { mx += p.x; my += p.y; }
+      mx /= pts.length; my /= pts.length;
+
+      // Covariance matrix for PCA main axis
+      let sxx = 0, syy = 0, sxy = 0;
+      for (const p of pts) {
+        const dx = p.x - mx, dy = p.y - my;
+        sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+      }
+      const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+      let vx = Math.cos(theta), vy = Math.sin(theta);
+
+      // Tip vs Tail detection: arrow head is wider near its end than the tail
+      let minProj = Infinity, maxProj = -Infinity;
+      const projs = pts.map(p => {
+        const proj = (p.x - mx) * vx + (p.y - my) * vy;
+        if (proj < minProj) minProj = proj;
+        if (proj > maxProj) maxProj = proj;
+        return proj;
+      });
+      const len = maxProj - minProj;
+      let countPos = 0, countNeg = 0;
+      for (const pr of projs) {
+        if (pr > maxProj - len * 0.35 && pr < maxProj - len * 0.12) countPos++;
+        if (pr < minProj + len * 0.35 && pr > minProj + len * 0.12) countNeg++;
+      }
+      if (countNeg > countPos) { vx = -vx; vy = -vy; }
+
+      // Convert vector (vx, vy) where up is 0°, right is 90°
+      let deg = Math.atan2(vx, -vy) * 180 / Math.PI;
+      if (deg < 0) deg += 360;
+      detectedAngle = deg;
+
+      // Draw detected axis arrow
+      const rLen = Math.max(25, len * 0.55);
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(mx - vx * rLen, my - vy * rLen);
+      ctx.lineTo(mx + vx * rLen, my + vy * rLen);
+      ctx.stroke();
+
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(mx + vx * rLen, my + vy * rLen, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      document.getElementById('scanAngleText').innerText = `${deg.toFixed(1)}°`;
+      document.getElementById('scanConfText').innerText = `พิกเซล: ${pts.length}`;
+    }
+
+    function flipScannedAngle() {
+      if (detectedAngle === null) return;
+      detectedAngle = (detectedAngle + 180) % 360;
+      document.getElementById('scanAngleText').innerText = `${detectedAngle.toFixed(1)}°`;
+    }
+
+    function applyScannedAngle() {
+      if (detectedAngle === null) return;
+      document.getElementById('windAngle').value = detectedAngle.toFixed(1);
+      syncCompassFromInput();
+      calc();
+      closeScanModal();
+    }
+
+    loadCal();
+    syncCompassFromInput();
+    calc();
+  </script>
+</body>
+</html>
