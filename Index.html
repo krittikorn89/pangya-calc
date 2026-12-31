@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pangya Calc Pro</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #141c33;
+      --card-2: #1b2644;
+      --text: #eef3ff;
+      --muted: #9fb0d6;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: #2a3a63;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .grid-8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    label { display: grid; gap: 4px; font-size: 0.84rem; color: var(--muted); }
+    input, select, button {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:active { transform: scale(0.99); }
+    .btn-accent { background: #0284c7; border-color: #38bdf8; }
+    .btn-mini { padding: 7px 6px; font-size: 0.84rem; }
+    .btn-warn { background: #78350f; border-color: var(--warn); }
+    .result-box {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .kpi {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi .k { font-size: 0.8rem; color: var(--muted); }
+    .kpi .v { font-size: 1.35rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    details summary { cursor: pointer; font-weight: 700; color: var(--accent-2); }
+    .row-note { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+    .scan-tools { display: none; margin-top: 10px; gap: 8px; }
+    .scan-tools.show { display: grid; }
+    canvas {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      background: #080d1a;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Pangya Calc Pro</h1>
+      <p class="sub">ครบทุกไม้ (1W–3W, 2I–9I, PW, SW — ไม่รวมไม้พัต) • โหมด 1W Backspin • วัดมุมลม 2 จุดบนรูป</p>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <label>หน้าไม้ (Club)
+          <select id="club"></select>
+        </label>
+        <label>โหมดตี (Shot Mode)
+          <select id="mode">
+            <option value="normal">Normal (ปกติ)</option>
+            <option value="1w_bs">1W Backspin</option>
+            <option value="dunk">Dunk</option>
+            <option value="tomahawk">Tomahawk</option>
+          </select>
+        </label>
+        <label>ระยะหลุม (yd)
+          <input id="dist" type="number" step="0.1" value="220" />
+        </label>
+        <label>ความสูงหลุม (m)
+          <input id="elev" type="number" step="0.1" value="0" />
+        </label>
+        <label>ความเร็วลม (m/s)
+          <input id="windSpeed" type="number" step="0.1" value="4" />
+        </label>
+        <label>มุมลม (องศา 0–360)
+          <input id="windAngle" type="number" step="1" value="0" />
+        </label>
+        <label>ลูกเอียง / Lie (m)
+          <input id="lie" type="number" step="0.1" value="0" />
+        </label>
+        <label>ระยะฐานไม้ที่เลือก (yd)
+          <input id="clubBase" type="number" step="1" value="230" />
+        </label>
+      </div>
+
+      <div class="grid-4" style="margin-top:8px;">
+        <button type="button" class="btn-mini" data-delta="-5">-5°</button>
+        <button type="button" class="btn-mini" data-delta="-1">-1°</button>
+        <button type="button" class="btn-mini" data-delta="1">+1°</button>
+        <button type="button" class="btn-mini" data-delta="5">+5°</button>
+      </div>
+
+      <div class="grid-8" style="margin-top:6px;">
+        <button type="button" class="btn-mini" data-angle="0">N 0°</button>
+        <button type="button" class="btn-mini" data-angle="45">NE 45°</button>
+        <button type="button" class="btn-mini" data-angle="90">E 90°</button>
+        <button type="button" class="btn-mini" data-angle="135">SE 135°</button>
+        <button type="button" class="btn-mini" data-angle="180">S 180°</button>
+        <button type="button" class="btn-mini" data-angle="225">SW 225°</button>
+        <button type="button" class="btn-mini" data-angle="270">W 270°</button>
+        <button type="button" class="btn-mini" data-angle="315">NW 315°</button>
+      </div>
+
+      <div class="grid-3" style="margin-top:10px;">
+        <button class="btn-accent" id="calcBtn">คำนวณ</button>
+        <label style="margin:0;">
+          <input id="scanInput" type="file" accept="image/*" style="display:none;" />
+          <button type="button" id="scanBtn">📷 เลือกรูปวัดมุมลม</button>
+        </label>
+        <button type="button" id="resetCalBtn">รีเซ็ต Calibration</button>
+      </div>
+
+      <div class="scan-tools" id="scanTools">
+        <div class="row-note" id="scanStatus" style="margin:0;">
+          <span class="pill">ขั้นตอน 1/2</span> แตะ **จุดศูนย์กลางเข็ม** บนรูป แล้วแตะ **ปลายเข็มลม**
+        </div>
+        <canvas id="scanCanvas"></canvas>
+        <div class="grid-3">
+          <button type="button" class="btn-mini btn-warn" id="flip180Btn">กลับทิศ 180°</button>
+          <button type="button" class="btn-mini" id="clearPtsBtn">จิ้มใหม่</button>
+          <button type="button" class="btn-mini btn-accent" id="hideScanBtn">ซ่อนรูป</button>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="kpi">
+          <div class="k">แรงตีโดยประมาณ (%)</div>
+          <div class="v" id="outPower">-</div>
+        </div>
+        <div class="kpi">
+          <div class="k">ชดเชยซ้าย/ขวา (deg)</div>
+          <div class="v" id="outAngle">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>⚙️ Calibration (บันทึกในเครื่องอัตโนมัติ)</summary>
+        <div class="grid" style="margin-top:10px;">
+          <label>ตัวคูณความสูง (x)
+            <input id="calElev" type="number" step="0.01" value="1.00" />
+          </label>
+          <label>ตัวคูณแรงลมทั่วไป (x)
+            <input id="calWind" type="number" step="0.01" value="1.00" />
+          </label>
+          <label>ค่า HWI / PB (deg/m)
+            <input id="calHwi" type="number" step="0.01" value="0.25" />
+          </label>
+          <label>ตัวคูณลูกเอียง (x)
+            <input id="calLie" type="number" step="0.01" value="1.00" />
+          </label>
+          <label>ชดเชยระยะตก 1W BS (+yd)
+            <input id="calBsOffset" type="number" step="0.5" value="0" />
+          </label>
+          <label>ตัวคูณลม 1W BS (x)
+            <input id="calBsWind" type="number" step="0.01" value="1.00" />
+          </label>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    const CLUBS = [
+      { id: "1W", label: "1W (Driver)", base: 230, group: "wood" },
+      { id: "2W", label: "2W (Wood)", base: 210, group: "wood" },
+      { id: "3W", label: "3W (Wood)", base: 190, group: "wood" },
+      { id: "2I", label: "2I (Iron)", base: 180, group: "iron" },
+      { id: "3I", label: "3I (Iron)", base: 170, group: "iron" },
+      { id: "4I", label: "4I (Iron)", base: 160, group: "iron" },
+      { id: "5I", label: "5I (Iron)", base: 150, group: "iron" },
+      { id: "6I", label: "6I (Iron)", base: 140, group: "iron" },
+      { id: "7I", label: "7I (Iron)", base: 130, group: "iron" },
+      { id: "8I", label: "8I (Iron)", base: 120, group: "iron" },
+      { id: "9I", label: "9I (Iron)", base: 110, group: "iron" },
+      { id: "PW", label: "PW (Pitching Wedge)", base: 95, group: "wedge" },
+      { id: "SW", label: "SW (Sand Wedge)", base: 80, group: "wedge" }
+    ];
+
+    const STORAGE_KEY = "pangya_calc_pro_cal_v1";
+    const CLUB_BASE_KEY = "pangya_calc_pro_clubs_v1";
+
+    const clubSelect = document.getElementById("club");
+    const clubBaseInput = document.getElementById("clubBase");
+    const windAngleInput = document.getElementById("windAngle");
+
+    function normDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function loadClubBases() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CLUB_BASE_KEY) || "{}");
+        CLUBS.forEach(c => { if (typeof saved[c.id] === "number") c.base = saved[c.id]; });
+      } catch (_) {}
+    }
+
+    function saveClubBases() {
+      const map = {};
+      CLUBS.forEach(c => { map[c.id] = c.base; });
+      localStorage.setItem(CLUB_BASE_KEY, JSON.stringify(map));
+    }
+
+    function initClubs() {
+      loadClubBases();
+      clubSelect.innerHTML = CLUBS.map(c => `<option value="${c.id}">${c.label}</option>`).join("");
+      clubSelect.value = "1W";
+      clubBaseInput.value = CLUBS[0].base;
+    }
+
+    const calIds = ["calElev", "calWind", "calHwi", "calLie", "calBsOffset", "calBsWind"];
+    function loadCal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        calIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (saved[id] !== undefined) el.value = saved[id];
+        });
+      } catch (_) {}
+    }
+
+    function saveCal() {
+      const data = {};
+      calIds.forEach(id => { data[id] = parseFloat(document.getElementById(id).value) || 0; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function calculate() {
+      const clubId = clubSelect.value;
+      const mode = document.getElementById("mode").value;
+      const dist = parseFloat(document.getElementById("dist").value) || 0;
+      const elev = parseFloat(document.getElementById("elev").value) || 0;
+      const windSpeed = parseFloat(document.getElementById("windSpeed").value) || 0;
+      const windAngleDeg = normDeg(parseFloat(windAngleInput.value) || 0);
+      const lie = parseFloat(document.getElementById("lie").value) || 0;
+      const base = parseFloat(clubBaseInput.value) || 230;
+
+      const calElev = parseFloat(document.getElementById("calElev").value) || 1;
+      const calWind = parseFloat(document.getElementById("calWind").value) || 1;
+      const calHwi = parseFloat(document.getElementById("calHwi").value) || 0.25;
+      const calLie = parseFloat(document.getElementById("calLie").value) || 1;
+      const calBsOffset = parseFloat(document.getElementById("calBsOffset").value) || 0;
+      const calBsWind = parseFloat(document.getElementById("calBsWind").value) || 1;
+
+      const rad = (windAngleDeg * Math.PI) / 180;
+      const headWind = Math.cos(rad) * windSpeed;   // + = ลมส่ง, - = ลมต้าน
+      const crossWind = Math.sin(rad) * windSpeed;  // + = พัดขวา, - = พัดซ้าย
+
+      const windMult = (mode === "1w_bs" && clubId === "1W") ? calBsWind : calWind;
+      const bsOffset = (mode === "1w_bs" && clubId === "1W") ? calBsOffset : 0;
+
+      const modeFactor = mode === "1w_bs" ? 1.12 : mode === "dunk" ? 0.96 : mode === "tomahawk" ? 1.04 : 1.0;
+      const effectiveDist = dist - elev * 0.45 * calElev - headWind * 1.4 * windMult + bsOffset;
+      const powerPct = Math.max(1, Math.min(120, (effectiveDist / Math.max(1, base)) * 100 * modeFactor));
+
+      const angleDeg = -(crossWind * calHwi * windMult) - lie * calLie * 0.35;
+
+      document.getElementById("outPower").textContent = powerPct.toFixed(1) + "%";
+      document.getElementById("outAngle").textContent = (angleDeg >= 0 ? "+" : "") + angleDeg.toFixed(2) + "°";
+    }
+
+    // --- 2-Point Wind Angle Picker ---
+    const scanTools = document.getElementById("scanTools");
+    const scanCanvas = document.getElementById("scanCanvas");
+    const scanCtx = scanCanvas.getContext("2d");
+    const scanStatus = document.getElementById("scanStatus");
+    let loadedImg = null;
+    let pts = []; // [center, tip] in canvas coordinates
+
+    function drawScanCanvas() {
+      if (!loadedImg) return;
+      scanCtx.clearRect(0, 0, scanCanvas.width, scanCanvas.height);
+      scanCtx.drawImage(loadedImg, 0, 0, scanCanvas.width, scanCanvas.height);
+
+      if (pts.length >= 1) {
+        const c = pts[0];
+        scanCtx.beginPath();
+        scanCtx.arc(c.x, c.y, 10, 0, Math.PI * 2);
+        scanCtx.fillStyle = "rgba(34, 197, 94, 0.85)";
+        scanCtx.fill();
+        scanCtx.lineWidth = 3;
+        scanCtx.strokeStyle = "#ffffff";
+        scanCtx.stroke();
+      }
+
+      if (pts.length === 2) {
+        const [c, t] = pts;
+        scanCtx.beginPath();
+        scanCtx.moveTo(c.x, c.y);
+        scanCtx.lineTo(t.x, t.y);
+        scanCtx.lineWidth = 4;
+        scanCtx.strokeStyle = "#38bdf8";
+        scanCtx.stroke();
+
+        scanCtx.beginPath();
+        scanCtx.arc(t.x, t.y, 10, 0, Math.PI * 2);
+        scanCtx.fillStyle = "rgba(56, 189, 248, 0.9)";
+        scanCtx.fill();
+        scanCtx.strokeStyle = "#ffffff";
+        scanCtx.stroke();
+      }
+    }
+
+    function updateAngleFromPts() {
+      if (pts.length !== 2) return;
+      const [c, t] = pts;
+      const dx = t.x - c.x;
+      const dy = t.y - c.y;
+      // 0° = ขึ้นด้านบน (North), ตามเข็มนาฬิกา
+      const deg = normDeg((Math.atan2(dx, -dy) * 180) / Math.PI);
+      const rounded = Math.round(deg);
+      windAngleInput.value = rounded;
+      scanStatus.innerHTML = `<span class="pill">วัดได้ ${rounded}°</span> แตะ "กลับทิศ 180°" หากหัว-ท้ายสลับ หรือจิ้มใหม่ได้ทันที`;
+      calculate();
+    }
+
+    function getCanvasPoint(clientX, clientY) {
+      const rect = scanCanvas.getBoundingClientRect();
+      const scaleX = scanCanvas.width / rect.width;
+      const scaleY = scanCanvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    scanCanvas.addEventListener("pointerdown", e => {
+      if (!loadedImg) return;
+      const p = getCanvasPoint(e.clientX, e.clientY);
+      if (pts.length >= 2) pts = [];
+      pts.push(p);
+      drawScanCanvas();
+      if (pts.length === 1) {
+        scanStatus.innerHTML = `<span class="pill">ขั้นตอน 2/2</span> จิ้ม **ปลายเข็มลม** (ทิศที่ลมพุ่งไป)`;
+      } else {
+        updateAngleFromPts();
+      }
+    });
+
+    document.getElementById("flip180Btn").addEventListener("click", () => {
+      if (pts.length === 2) {
+        const tmp = pts[0];
+        pts[0] = pts[1];
+        pts[1] = tmp;
+        drawScanCanvas();
+        updateAngleFromPts();
+      } else {
+        windAngleInput.value = Math.round(normDeg((parseFloat(windAngleInput.value) || 0) + 180));
+        calculate();
+      }
+    });
+
+    document.getElementById("clearPtsBtn").addEventListener("click", () => {
+      pts = [];
+      drawScanCanvas();
+      scanStatus.innerHTML = `<span class="pill">ขั้นตอน 1/2</span> แตะ **จุดศูนย์กลางเข็ม** บนรูป แล้วแตะ **ปลายเข็มลม**`;
+    });
+
+    document.getElementById("hideScanBtn").addEventListener("click", () => {
+      scanTools.classList.remove("show");
+    });
+
+    // --- Quick Angle Buttons ---
+    document.querySelectorAll("[data-delta]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const d = parseFloat(btn.dataset.delta) || 0;
+        windAngleInput.value = Math.round(normDeg((parseFloat(windAngleInput.value) || 0) + d));
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("[data-angle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        windAngleInput.value = parseFloat(btn.dataset.angle) || 0;
+        calculate();
+      });
+    });
+
+    clubSelect.addEventListener("change", () => {
+      const found = CLUBS.find(c => c.id === clubSelect.value);
+      if (found) clubBaseInput.value = found.base;
+      calculate();
+    });
+
+    clubBaseInput.addEventListener("input", () => {
+      const found = CLUBS.find(c => c.id === clubSelect.value);
+      if (found) {
+        found.base = parseFloat(clubBaseInput.value) || found.base;
+        saveClubBases();
+      }
+      calculate();
+    });
+
+    ["mode", "dist", "elev", "windSpeed", "windAngle", "lie", ...calIds].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        if (calIds.includes(id)) saveCal();
+        calculate();
+      });
+    });
+
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    document.getElementById("resetCalBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(CLUB_BASE_KEY);
+      initClubs();
+      loadCal();
+      calculate();
+    });
+
+    document.getElementById("scanBtn").addEventListener("click", () => document.getElementById("scanInput").click());
+    document.getElementById("scanInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        scanCanvas.width = Math.round(img.width * scale);
+        scanCanvas.height = Math.round(img.height * scale);
+        pts = [];
+        scanTools.classList.add("show");
+        scanStatus.innerHTML = `<span class="pill">ขั้นตอน 1/2</span> แตะ **จุดศูนย์กลางเข็ม** บนรูป แล้วแตะ **ปลายเข็มลม**`;
+        drawScanCanvas();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    initClubs();
+    loadCal();
+    calculate();
+  </script>
+</body>
+</html>
