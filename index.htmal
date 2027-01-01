@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pangya Calc Pro - เครื่องคำนวณระยะและองศาปังย่า</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(56, 189, 248, 0.08) 0%, transparent 40%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .font-num {
+      font-family: 'Orbitron', 'Noto Sans Thai', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom Range Slider */
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+    }
+    input[type='range']::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+    }
+    .wind-slider {
+      background: linear-gradient(90deg, #10b981 0%, #38bdf8 45%, #f59e0b 75%, #ef4444 100%);
+    }
+    .slope-slider {
+      background: linear-gradient(90deg, #f43f5e 0%, #334155 50%, #38bdf8 100%);
+    }
+    .spin-slider {
+      background: linear-gradient(90deg, #334155 0%, #a855f7 60%, #ec4899 100%);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .neon-green-glow {
+      text-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
+    }
+    .neon-cyan-glow {
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+    /* Hide number input spinners */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+    #windCompass {
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="pb-12">
+  <div class="max-w-md mx-auto px-3 pt-3 space-y-3">
+
+    <!-- 1. Top Header & Quick Controls -->
+    <header class="flex items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-wide text-white leading-tight">Pangya Calc Pro</h1>
+          <p class="text-[11px] text-emerald-400 font-medium">กรอกเอง 100% · เข็มทิศไม่สลับแกน</p>
+        </div>
+      </div>
+      <button id="resetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5 shadow">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        รีเซ็ตทั้งหมดเป็น 0
+      </button>
+    </header>
+
+    <!-- 2. Character Stats Section (Collapsible like IMG_8154) -->
+    <section class="glass-card rounded-2xl overflow-hidden">
+      <button id="charToggleBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-slate-900/70 hover:bg-slate-800/60 transition">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span class="text-sm font-bold text-slate-200">ตั้งค่าตัวละคร</span>
+          <span id="charDriveBadge" class="text-[11px] font-num font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">Drive: 274+0</span>
+        </div>
+        <span id="charToggleLabel" class="text-xs font-semibold text-slate-400 flex items-center gap-1">
+          ซ่อน <svg id="charChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path></svg>
+        </span>
+      </button>
+
+      <div id="charDrawer" class="p-3 border-t border-slate-800/80 grid grid-cols-3 gap-2">
+        <!-- Power -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+          <label for="charPower" class="text-[11px] text-slate-400 block mb-1">Power</label>
+          <input id="charPower" type="number" step="1" min="0" max="100" value="37" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-num text-sm font-bold text-white outline-none focus:border-cyan-400" />
+        </div>
+        <!-- Ring (y) -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+          <label for="charRing" class="text-[11px] text-slate-400 block mb-1">Ring (y)</label>
+          <input id="charRing" type="number" step="1" min="0" max="50" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-num text-sm font-bold text-white outline-none focus:border-cyan-400" />
+        </div>
+        <!-- Lolo (+PS) -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+          <label for="charLolo" class="text-[11px] text-slate-400 block mb-1">Lolo (+PS)</label>
+          <input id="charLolo" type="number" step="1" min="0" max="30" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-num text-sm font-bold text-white outline-none focus:border-cyan-400" />
+        </div>
+        <!-- Card Pwr -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+          <label for="charCard" class="text-[11px] text-slate-400 block mb-1">Card Pwr</label>
+          <input id="charCard" type="number" step="1" min="0" max="30" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-num text-sm font-bold text-white outline-none focus:border-cyan-400" />
+        </div>
+        <!-- Mascot -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+          <label for="charMascot" class="text-[11px] text-slate-400 block mb-1">Mascot</label>
+          <input id="charMascot" type="number" step="1" min="0" max="30" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-num text-sm font-bold text-white outline-none focus:border-cyan-400" />
+        </div>
+        <!-- Drive รวม -->
+        <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-2 flex flex-col justify-between">
+          <span class="text-[11px] text-amber-300 font-medium block mb-1">Drive รวม</span>
+          <div id="charDriveTotal" class="w-full py-1.5 text-center font-num text-sm font-extrabold text-amber-400">274+0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Club & Shot Mode Settings -->
+    <section class="glass-card rounded-2xl p-3.5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200 flex items-center gap-1.5">
+          <span class="w-1.5 h-4 rounded-full bg-cyan-400"></span>
+          ไม้กอล์ฟ &amp; ระยะหน้าไม้จริง
+        </h2>
+        <span class="text-[11px] text-slate-400">แยกอิสระ (ไม่ลบ 20y เอง)</span>
+      </div>
+
+      <!-- Woods (1W, 2W, 3W) -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="rounded-xl p-2 border transition cursor-pointer club-card" data-club="1W">
+          <button type="button" class="w-full text-center font-num text-base font-bold club-label">1W</button>
+          <div class="mt-1.5 flex items-center bg-slate-950/90 rounded-lg border border-slate-700 px-1.5">
+            <input id="max1W" type="number" step="0.5" min="50" max="400" value="274" class="w-full bg-transparent text-center font-num text-sm font-bold text-white py-1 outline-none" />
+            <span class="text-[10px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-xl p-2 border transition cursor-pointer club-card" data-club="2W">
+          <button type="button" class="w-full text-center font-num text-base font-bold club-label">2W</button>
+          <div class="mt-1.5 flex items-center bg-slate-950/90 rounded-lg border border-slate-700 px-1.5">
+            <input id="max2W" type="number" step="0.5" min="50" max="400" value="254" class="w-full bg-transparent text-center font-num text-sm font-bold text-white py-1 outline-none" />
+            <span class="text-[10px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-xl p-2 border transition cursor-pointer club-card" data-club="3W">
+          <button type="button" class="w-full text-center font-num text-base font-bold club-label">3W</button>
+          <div class="mt-1.5 flex items-center bg-slate-950/90 rounded-lg border border-slate-700 px-1.5">
+            <input id="max3W" type="number" step="0.5" min="50" max="400" value="234" class="w-full bg-transparent text-center font-num text-sm font-bold text-white py-1 outline-none" />
+            <span class="text-[10px] text-slate-500">y</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Irons (2I - 9I) -->
+      <div class="grid grid-cols-4 gap-1.5 text-xs">
+        <div class="rounded-lg p-1.5 border transition cursor-pointer club-card" data-club="2I">
+          <button type="button" class="w-full text-center font-num text-sm font-bold club-label">2I</button>
+          <div class="mt-1 flex items-center bg-slate-950/90 rounded border border-slate-700 px-1">
+            <input id="max2I" type="number" step="0.5" min="50" max="300" value="214" class="w-full bg-transparent text-center font-num text-xs font-bold text-white py-0.5 outline-none" />
+            <span class="text-[9px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-lg p-1.5 border transition cursor-pointer club-card" data-club="3I">
+          <button type="button" class="w-full text-center font-num text-sm font-bold club-label">3I</button>
+          <div class="mt-1 flex items-center bg-slate-950/90 rounded border border-slate-700 px-1">
+            <input id="max3I" type="number" step="0.5" min="50" max="300" value="204" class="w-full bg-transparent text-center font-num text-xs font-bold text-white py-0.5 outline-none" />
+            <span class="text-[9px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-lg p-1.5 border transition cursor-pointer club-card" data-club="4I">
+          <button type="button" class="w-full text-center font-num text-sm font-bold club-label">4I</button>
+          <div class="mt-1 flex items-center bg-slate-950/90 rounded border border-slate-700 px-1">
+            <input id="max4I" type="number" step="0.5" min="50" max="300" value="194" class="w-full bg-transparent text-center font-num text-xs font-bold text-white py-0.5 outline-none" />
+            <span class="text-[9px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-lg p-1.5 border transition cursor-pointer club-card" data-club="5I">
+          <button type="button" class="w-full text-center font-num text-sm font-bold club-label">5I</button>
+          <div class="mt-1 flex items-center bg-slate-950/90 rounded border border-slate-700 px-1">
+            <input id="max5I" type="number" step="0.5" min="50" max="300" value="184" class="w-full bg-transparent text-center font-num text-xs font-bold text-white py-0.5 outline-none" />
+            <span class="text-[9px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-lg p-1.5 border transition cursor-pointer club-card" data-club="6I">
+          <button type="button" class="w-full text-center font-num text-sm font-bold club-label">6I</button>
+          <div class="mt-1 flex items-center bg-slate-950/90 rounded border border-slate-700 px-1">
+            <input id="max6I" type="number" step="0.5" min="50" max="300" value="174" class="w-full bg-transparent text-center font-num text-xs font-bold text-white py-0.5 outline-none" />
+            <span class="text-[9px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-lg p-1.5 border transition cursor-pointer club-card" data-club="7I">
+          <button type="button" class="w-full text-center font-num text-sm font-bold club-label">7I</button>
+          <div class="mt-1 flex items-center bg-slate-950/90 rounded border border-slate-700 px-1">
+            <input id="max7I" type="number" step="0.5" min="50" max="300" value="164" class="w-full bg-transparent text-center font-num text-xs font-bold text-white py-0.5 outline-none" />
+            <span class="text-[9px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-lg p-1.5 border transition cursor-pointer club-card" data-club="8I">
+          <button type="button" class="w-full text-center font-num text-sm font-bold club-label">8I</button>
+          <div class="mt-1 flex items-center bg-slate-950/90 rounded border border-slate-700 px-1">
+            <input id="max8I" type="number" step="0.5" min="50" max="300" value="154" class="w-full bg-transparent text-center font-num text-xs font-bold text-white py-0.5 outline-none" />
+            <span class="text-[9px] text-slate-500">y</span>
+          </div>
+        </div>
+        <div class="rounded-lg p-1.5 border transition cursor-pointer club-card" data-club="9I">
+          <button type="button" class="w-full text-center font-num text-sm font-bold club-label">9I</button>
+          <div class="mt-1 flex items-center bg-slate-950/90 rounded border border-slate-700 px-1">
+            <input id="max9I" type="number" step="0.5" min="50" max="300" value="144" class="w-full bg-transparent text-center font-num text-xs font-bold text-white py-0.5 outline-none" />
+            <span class="text-[9px] text-slate-500">y</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shot Type Selector (Like IMG_8155) -->
+      <div class="space-y-1.5 pt-1">
+        <div class="text-[11px] font-medium text-slate-400">ท่าตี (Shot Type)</div>
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" data-shot="backspin" class="shot-btn py-2 rounded-xl text-[10px] font-bold border transition">Backspin</button>
+          <button type="button" data-shot="dunk" class="shot-btn py-2 rounded-xl text-[10px] font-bold border transition">Dunk</button>
+          <button type="button" data-shot="tomahawk" class="shot-btn py-2 rounded-xl text-[10px] font-bold border transition">Tomahawk</button>
+          <button type="button" data-shot="spike" class="shot-btn py-2 rounded-xl text-[10px] font-bold border transition">Spike</button>
+          <button type="button" data-shot="cobra" class="shot-btn py-2 rounded-xl text-[10px] font-bold border transition">Cobra</button>
+        </div>
+      </div>
+
+      <!-- Power Shot Selector (Like IMG_8155) -->
+      <div class="space-y-1.5 pt-1">
+        <div class="text-[11px] font-medium text-slate-400">Power Shot</div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-ps="0" class="ps-btn py-2 rounded-xl text-xs font-bold border transition">Normal</button>
+          <button type="button" data-ps="1" class="ps-btn py-2 rounded-xl text-xs font-bold border transition">1 PS</button>
+          <button type="button" data-ps="2" class="ps-btn py-2 rounded-xl text-xs font-bold border transition">2 PS</button>
+          <button type="button" data-ps="15" class="ps-btn py-2 rounded-xl text-xs font-bold border transition">+15y</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Shot & Course Inputs (Manual) -->
+    <section class="glass-card rounded-2xl p-3.5 space-y-3">
+      <h2 class="text-sm font-bold text-slate-200 flex items-center gap-1.5">
+        <span class="w-1.5 h-4 rounded-full bg-emerald-400"></span>
+        ข้อมูลหลุมและลูกกอล์ฟ
+      </h2>
+
+      <!-- Pin Distance & Elevation -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <!-- Pin Distance -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          <label for="pinDistance" class="text-[11px] font-medium text-slate-400 block mb-1">ระยะหลุม (หลา)</label>
+          <div class="flex items-center gap-1">
+            <button type="button" data-step="-1" data-target="pinDistance" class="step-btn w-8 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-lg">-</button>
+            <input id="pinDistance" type="number" step="0.01" min="0" max="500" value="181.14" class="w-full h-9 bg-slate-900 border border-slate-700 rounded-lg text-center font-num text-base font-bold text-white outline-none focus:border-emerald-400" />
+            <button type="button" data-step="1" data-target="pinDistance" class="step-btn w-8 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-lg">+</button>
+          </div>
+        </div>
+
+        <!-- Elevation -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          <label for="elevation" class="text-[11px] font-medium text-slate-400 block mb-1">ความสูง (-ต่ำ / +สูง) ม.</label>
+          <div class="flex items-center gap-1">
+            <button type="button" data-step="-0.5" data-target="elevation" class="step-btn w-8 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-lg">-</button>
+            <input id="elevation" type="number" step="0.01" min="-100" max="100" value="-0.30" class="w-full h-9 bg-slate-900 border border-slate-700 rounded-lg text-center font-num text-base font-bold text-white outline-none focus:border-cyan-400" />
+            <button type="button" data-step="0.5" data-target="elevation" class="step-btn w-8 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-lg">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spin Input (0 to 30) -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="spinVal" class="text-xs font-medium text-slate-300">ค่าสปิน (Spin 0 - 30)</label>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="spinMinusBtn" class="w-6 h-6 rounded bg-slate-800 text-slate-200 font-bold text-xs hover:bg-slate-700">-</button>
+            <input id="spinVal" type="number" step="1" min="0" max="30" value="0" class="w-12 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center font-num text-xs font-bold text-purple-300 outline-none focus:border-purple-400" />
+            <button type="button" id="spinPlusBtn" class="w-6 h-6 rounded bg-slate-800 text-slate-200 font-bold text-xs hover:bg-slate-700">+</button>
+          </div>
+        </div>
+        <input id="spinSlider" type="range" min="0" max="30" step="1" value="0" class="w-full spin-slider" />
+        <div class="flex justify-between text-[10px] text-slate-500 font-num">
+          <span>0</span><span>10</span><span>20</span><span>30</span>
+        </div>
+      </div>
+
+      <!-- Ball Slope -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="ballSlope" class="text-xs font-medium text-slate-300">ลูกเอียง (Break/องศา)</label>
+          <div class="flex items-center gap-1.5">
+            <span id="slopeDirLabel" class="text-[11px] font-bold text-slate-400">พื้นราบ</span>
+            <input id="ballSlope" type="number" step="0.1" min="-30" max="30" value="0.0" class="w-16 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center font-num text-xs font-bold text-white outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <input id="ballSlopeSlider" type="range" min="-15" max="15" step="0.1" value="0" class="w-full slope-slider" />
+        <div class="flex justify-between text-[10px] text-slate-500">
+          <span>◂ ซ้าย (ลูกไหลซ้าย)</span>
+          <button type="button" id="slopeZeroBtn" class="text-slate-400 hover:text-white underline">รีเซ็ต 0.0</button>
+          <span>ขวา (ลูกไหลขวา) ▸</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Wind Compass -->
+    <section class="glass-card rounded-2xl p-3.5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200 flex items-center gap-1.5">
+          <span class="w-1.5 h-4 rounded-full bg-sky-400"></span>
+          แรงลม &amp; เข็มทิศลม
+        </h2>
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs text-slate-400">ลม</span>
+          <input id="windSpeedInput" type="number" step="0.1" min="0" max="15" value="6" class="w-14 h-7 bg-slate-950 border border-slate-700 rounded-lg text-center font-num text-sm font-bold text-amber-300 outline-none focus:border-amber-400" />
+          <span class="text-xs text-slate-400">m</span>
+        </div>
+      </div>
+
+      <!-- Wind Speed Slider -->
+      <div>
+        <input id="windSpeedSlider" type="range" min="0" max="10" step="0.1" value="6" class="w-full wind-slider" />
+        <div class="flex justify-between text-[10px] text-slate-500 font-num mt-1 px-0.5">
+          <span>0m</span><span>2m</span><span>4m</span><span>6m</span><span>8m</span><span>10m</span>
+        </div>
+      </div>
+
+      <!-- Compass SVG -->
+      <div class="relative flex flex-col items-center justify-center py-2">
+        <div class="text-xs font-bold text-emerald-400 mb-1.5 flex items-center gap-1">
+          <span>▲ ส่งตรง 0°</span>
+          <span class="text-[10px] text-slate-400 font-normal">(ลดแรงตี)</span>
+        </div>
+
+        <div class="flex items-center justify-center w-full gap-2">
+          <div class="text-[11px] font-bold text-sky-400 text-right leading-tight w-12">
+            ขวาง<br />ซ้าย<br /><span class="font-num">90°</span>
+          </div>
+
+          <svg id="windCompass" viewBox="0 0 240 240" class="w-56 h-56 shrink-0 drop-shadow-[0_0_20px_rgba(56,189,248,0.18)]">
+            <circle cx="120" cy="120" r="108" fill="#0b1120" stroke="#334155" stroke-width="3" />
+            <circle cx="120" cy="120" r="78" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4 4" />
+            <circle cx="120" cy="120" r="46" fill="none" stroke="#1e293b" stroke-width="1.5" />
+            <line x1="120" y1="12" x2="120" y2="228" stroke="#1e293b" stroke-width="1.5" />
+            <line x1="12" y1="120" x2="228" y2="120" stroke="#1e293b" stroke-width="1.5" />
+            <g stroke="#475569" stroke-width="2">
+              <line x1="120" y1="12" x2="120" y2="24" stroke="#10b981" stroke-width="3" />
+              <line x1="120" y1="216" x2="120" y2="228" stroke="#f43f5e" stroke-width="3" />
+              <line x1="12" y1="120" x2="24" y2="120" stroke="#38bdf8" stroke-width="3" />
+              <line x1="216" y1="120" x2="228" y2="120" stroke="#38bdf8" stroke-width="3" />
+              <line x1="196.4" y1="43.6" x2="188" y2="52" />
+              <line x1="43.6" y1="43.6" x2="52" y2="52" />
+              <line x1="196.4" y1="196.4" x2="188" y2="188" />
+              <line x1="43.6" y1="196.4" x2="52" y2="188" />
+            </g>
+
+            <g id="windArrowGroup" transform="rotate(-85 120 120)">
+              <path d="M120 185 L120 45" stroke="url(#arrowGrad)" stroke-width="10" stroke-linecap="round" />
+              <polygon points="120,22 98,62 120,52 142,62" fill="#38bdf8" stroke="#0f172a" stroke-width="2" />
+              <polygon points="120,175 106,195 120,187 134,195" fill="#0284c7" stroke="#0f172a" stroke-width="1.5" />
+            </g>
+
+            <circle cx="120" cy="120" r="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+
+            <defs>
+              <linearGradient id="arrowGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div class="text-[11px] font-bold text-sky-400 text-left leading-tight w-12">
+            ขวาง<br />ขวา<br /><span class="font-num">90°</span>
+          </div>
+        </div>
+
+        <div class="text-xs font-bold text-rose-400 mt-1.5 flex items-center gap-1">
+          <span>▼ ต้านตรง 0°</span>
+          <span class="text-[10px] text-slate-400 font-normal">(เพิ่มแรงตี)</span>
+        </div>
+      </div>
+
+      <!-- Direct Angle Controls -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+        <select id="windZoneSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-200 outline-none focus:border-sky-400">
+          <option value="tail-left">ส่งเฉียงซ้าย</option>
+          <option value="tail-right">ส่งเฉียงขวา</option>
+          <option value="head-left">ต้านเฉียงซ้าย</option>
+          <option value="head-right">ต้านเฉียงขวา</option>
+        </select>
+        <div class="flex items-center gap-1">
+          <input id="windAngleInput" type="number" step="0.5" min="0" max="90" value="85" class="w-16 h-8 bg-slate-900 border border-slate-700 rounded-lg text-center font-num text-sm font-bold text-sky-300 outline-none focus:border-sky-400" />
+          <span class="text-sm font-bold text-slate-400">°</span>
+        </div>
+        <div class="flex gap-1">
+          <button type="button" data-quick-angle="0" class="quick-angle px-2 py-1.5 rounded-lg bg-slate-800 text-[10px] font-num font-bold text-slate-300 hover:bg-slate-700">0°</button>
+          <button type="button" data-quick-angle="45" class="quick-angle px-2 py-1.5 rounded-lg bg-slate-800 text-[10px] font-num font-bold text-slate-300 hover:bg-slate-700">45°</button>
+          <button type="button" data-quick-angle="90" class="quick-angle px-2 py-1.5 rounded-lg bg-slate-800 text-[10px] font-num font-bold text-slate-300 hover:bg-slate-700">90°</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Calibration / Formula Tuning Drawer -->
+    <section class="glass-card rounded-2xl overflow-hidden">
+      <button id="calToggleBtn" type="button" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+          </svg>
+          <span class="text-sm font-bold text-slate-200">ปรับจูนสูตรตามเซิร์ฟ (Calibration)</span>
+        </div>
+        <svg id="calChevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+
+      <div id="calDrawer" class="hidden px-3.5 pb-3.5 pt-1 border-t border-slate-800/80 space-y-2.5 text-xs">
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          ค่าที่ตั้งไว้จะถูกบันทึกอัตโนมัติลงเครื่อง (localStorage) สามารถปรับตัวคูณให้ตรงกับเซิร์ฟ/ตัวละครของคุณได้
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+            <label class="text-[10px] text-slate-400 block mb-1">ชดเชยสูง/ต่ำ (y ต่อ 1m)</label>
+            <input id="calElevFactor" type="number" step="0.05" min="0.1" max="2.0" value="0.65" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-num text-xs text-white outline-none" />
+          </div>
+          <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+            <label class="text-[10px] text-slate-400 block mb-1">ลมส่ง/ต้าน (y ต่อ 1m)</label>
+            <input id="calWindPowerFactor" type="number" step="0.05" min="0.1" max="3.0" value="0.90" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-num text-xs text-white outline-none" />
+          </div>
+          <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+            <label class="text-[10px] text-slate-400 block mb-1">ตัวคูณ HWI พื้นฐาน (PB)</label>
+            <input id="calHwiBase" type="number" step="0.02" min="0.1" max="3.0" value="0.60" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-num text-xs text-white outline-none" />
+          </div>
+          <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+            <label class="text-[10px] text-slate-400 block mb-1">ตัวคูณลูกเอียง (ต่อ 1°)</label>
+            <input id="calSlopeFactor" type="number" step="0.05" min="0.0" max="2.0" value="0.25" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-num text-xs text-white outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+            <label class="text-[10px] text-slate-400 block mb-1">ชดเชย 1 PS (หลา)</label>
+            <input id="calPsBonus" type="number" step="1" min="0" max="50" value="10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-num text-xs text-white outline-none" />
+          </div>
+          <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+            <label class="text-[10px] text-slate-400 block mb-1">องศาต่อ 1 PB (deg/PB)</label>
+            <input id="calDegPerPB" type="number" step="0.05" min="0.1" max="2.0" value="0.45" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-num text-xs text-white outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-1 border-t border-slate-800/80">
+          <div class="text-[11px] font-bold text-purple-300 mb-1.5">ปรับจูนเฉพาะ 1W Backspin</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-950/70 p-2 rounded-xl border border-purple-500/30">
+              <label class="text-[10px] text-slate-400 block mb-1">ชดเชยระยะตก BS (+หลา)</label>
+              <input id="calBsCarryOffset" type="number" step="0.5" min="-20" max="30" value="4.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-num text-xs text-purple-200 outline-none" />
+            </div>
+            <div class="bg-slate-950/70 p-2 rounded-xl border border-purple-500/30">
+              <label class="text-[10px] text-slate-400 block mb-1">ตัวคูณลม BS (x)</label>
+              <input id="calBsWindMult" type="number" step="0.05" min="0.5" max="2.5" value="1.15" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-num text-xs text-purple-200 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <button id="calResetBtn" type="button" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 border border-slate-700 transition">
+          คืนค่า Calibration เริ่มต้น
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. Bottom Result Display Panel (นิ่งอยู่กับที่ ไม่ลอยตามหน้าจอ) -->
+    <section class="glass-card rounded-2xl p-3.5 border-emerald-500/30 shadow-xl space-y-2.5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+        <h2 class="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
+          <span class="w-1.5 h-4 rounded-full bg-emerald-400"></span>
+          สรุปผลลัพธ์คำนวณสุดท้าย
+        </h2>
+        <span class="text-[10px] text-slate-400">อัปเดตเรียลไทม์</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <!-- Power Yard & Gauge % -->
+        <div class="bg-slate-950/80 rounded-xl p-2.5 border border-slate-800 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] text-slate-400 font-medium">แรงตีที่ต้องใช้</span>
+            <span id="clubBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">1W · 274y</span>
+          </div>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="resPowerYard" class="font-num text-2xl font-extrabold text-emerald-400 neon-green-glow">0.00</span>
+            <span class="text-xs font-semibold text-emerald-300">หลา</span>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">เกจพลัง:</span>
+            <span id="resGaugePct" class="font-num font-bold text-cyan-300">0.00%</span>
+          </div>
+        </div>
+
+        <!-- Aim Deviation / PB & Degrees -->
+        <div class="bg-slate-950/80 rounded-xl p-2.5 border border-slate-800 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] text-slate-400 font-medium">การหมุนตัว</span>
+            <span id="shotBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Backspin</span>
+          </div>
+          <div class="mt-1 flex items-center gap-1.5">
+            <span id="resAimDir" class="text-sm font-bold text-slate-400">ตรงกลาง</span>
+            <span id="resAimDeg" class="font-num text-2xl font-extrabold text-white neon-cyan-glow">0.00°</span>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">ค่าเบี่ยง (PB):</span>
+            <span id="resAimPB" class="font-num font-bold text-amber-300">0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wind Type & Power Breakdown Bar -->
+      <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">ลม:</span>
+          <span id="resWindType" class="font-bold px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-300 border border-slate-500/30">ส่งตรง 0°</span>
+        </div>
+        <div id="resBreakdown" class="text-slate-400 font-num text-[10px] truncate">
+          สูง 0.0y · ลม 0.0y
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[10px] text-slate-500 pt-1">
+      Pangya Calc Pro · ระบบคำนวณแบบเปิดเผยตัวแปร ปรับจูนได้เอง
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'pangya_calc_pro_v2';
+
+      const defaultState = {
+        char: { power: 37, ring: 0, lolo: 0, card: 0, mascot: 0 },
+        club: '1W',
+        maxClubs: {
+          '1W': 274, '2W': 254, '3W': 234,
+          '2I': 214, '3I': 204, '4I': 194, '5I': 184,
+          '6I': 174, '7I': 164, '8I': 154, '9I': 144
+        },
+        shotMode: 'backspin', // backspin | dunk | tomahawk | spike | cobra
+        psMode: '0', // 0 (Normal) | 1 (1 PS) | 2 (2 PS) | 15 (+15y)
+        pinDistance: 181.14,
+        elevation: -0.30,
+        spin: 0,
+        ballSlope: 0.0,
+        windSpeed: 6.0,
+        compassDeg: -85.0,
+        cal: {
+          elevFactor: 0.65,
+          windPowerFactor: 0.90,
+          hwiBase: 0.60,
+          slopeFactor: 0.25,
+          psBonus: 10,
+          degPerPB: 0.45,
+          bsCarryOffset: 4.0,
+          bsWindMult: 1.15
+        }
+      };
+
+      const zeroState = {
+        ...structuredClone(defaultState),
+        pinDistance: 0.0,
+        elevation: 0.0,
+        spin: 0,
+        ballSlope: 0.0,
+        windSpeed: 0.0,
+        compassDeg: 0.0,
+        psMode: '0'
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            char: { ...defaultState.char, ...(parsed.char || {}) },
+            maxClubs: { ...defaultState.maxClubs, ...(parsed.maxClubs || {}) },
+            cal: { ...defaultState.cal, ...(parsed.cal || {}) }
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // ignore
+        }
+      }
+
+      const el = (id) => document.getElementById(id);
+
+      const resPowerYard = el('resPowerYard');
+      const resGaugePct = el('resGaugePct');
+      const resAimDir = el('resAimDir');
+      const resAimDeg = el('resAimDeg');
+      const resAimPB = el('resAimPB');
+      const resWindType = el('resWindType');
+      const resBreakdown = el('resBreakdown');
+      const clubBadge = el('clubBadge');
+      const shotBadge = el('shotBadge');
+
+      const windArrowGroup = el('windArrowGroup');
+      const windCompass = el('windCompass');
+      const windZoneSelect = el('windZoneSelect');
+      const windAngleInput = el('windAngleInput');
+      const windSpeedInput = el('windSpeedInput');
+      const windSpeedSlider = el('windSpeedSlider');
+
+      const pinDistanceInput = el('pinDistance');
+      const elevationInput = el('elevation');
+      const spinInput = el('spinVal');
+      const spinSlider = el('spinSlider');
+      const ballSlopeInput = el('ballSlope');
+      const ballSlopeSlider = el('ballSlopeSlider');
+      const slopeDirLabel = el('slopeDirLabel');
+
+      function normalizeDeg(deg) {
+        let d = ((deg % 360) + 360) % 360;
+        if (d > 180) d -= 360;
+        return d;
+      }
+
+      function getWindInfo(deg) {
+        const d = normalizeDeg(deg);
+        const absD = Math.abs(d);
+        const isLeft = d < 0;
+        const isTail = absD <= 90;
+
+        let zone = 'tail-left';
+        let angleFromVertical = 0;
+        let label = '';
+
+        if (isTail) {
+          angleFromVertical = absD;
+          zone = isLeft ? 'tail-left' : 'tail-right';
+          if (absD < 0.5) label = 'ส่งตรง 0°';
+          else if (absD > 89.5) label = isLeft ? 'ขวางซ้าย 90°' : 'ขวางขวา 90°';
+          else label = `${isLeft ? 'ส่งเฉียงซ้าย' : 'ส่งเฉียงขวา'} ${angleFromVertical.toFixed(1)}°`;
+        } else {
+          angleFromVertical = 180 - absD;
+          zone = isLeft ? 'head-left' : 'head-right';
+          if (angleFromVertical < 0.5) label = 'ต้านตรง 0°';
+          else if (angleFromVertical > 89.5) label = isLeft ? 'ขวางซ้าย 90°' : 'ขวางขวา 90°';
+          else label = `${isLeft ? 'ต้านเฉียงซ้าย' : 'ต้านเฉียงขวา'} ${angleFromVertical.toFixed(1)}°`;
+        }
+
+        return { d, zone, angleFromVertical, label, isTail };
+      }
+
+      function applyZoneAndAngle(zone, angle) {
+        const a = Math.max(0, Math.min(90, parseFloat(angle) || 0));
+        if (zone === 'tail-left') state.compassDeg = -a;
+        else if (zone === 'tail-right') state.compassDeg = a;
+        else if (zone === 'head-left') state.compassDeg = -(180 - a);
+        else if (zone === 'head-right') state.compassDeg = (180 - a);
+        state.compassDeg = normalizeDeg(state.compassDeg);
+      }
+
+      function updateCharDriveUI() {
+        const pwr = parseInt(state.char.power) || 0;
+        const ring = parseInt(state.char.ring) || 0;
+        const lolo = parseInt(state.char.lolo) || 0;
+        const card = parseInt(state.char.card) || 0;
+        const mascot = parseInt(state.char.mascot) || 0;
+
+        // Calculate base drive from power stat: standard Pangya formula 200 + (power * 2)
+        const baseDrive = 200 + (pwr * 2);
+        const bonusDrive = ring + card + mascot;
+        const driveText = `${baseDrive}+${bonusDrive}`;
+
+        el('charDriveBadge').textContent = `Drive: ${driveText}`;
+        el('charDriveTotal').textContent = driveText;
+      }
+
+      function updateUIFromState() {
+        // Character inputs
+        el('charPower').value = state.char.power;
+        el('charRing').value = state.char.ring;
+        el('charLolo').value = state.char.lolo;
+        el('charCard').value = state.char.card;
+        el('charMascot').value = state.char.mascot;
+        updateCharDriveUI();
+
+        // Club Cards UI
+        document.querySelectorAll('.club-card').forEach(card => {
+          const c = card.dataset.club;
+          const labelBtn = card.querySelector('.club-label');
+          const input = card.querySelector('input');
+
+          if (input) input.value = state.maxClubs[c] || defaultState.maxClubs[c];
+
+          if (c === state.club) {
+            card.className = 'rounded-xl p-2 border transition cursor-pointer club-card border-cyan-400 bg-cyan-500/10 shadow-lg shadow-cyan-500/10';
+            labelBtn.className = 'w-full text-center font-num text-base font-extrabold club-label text-cyan-300';
+          } else {
+            card.className = 'rounded-xl p-2 border transition cursor-pointer club-card border-slate-800 bg-slate-900/40 hover:bg-slate-800/60';
+            labelBtn.className = 'w-full text-center font-num text-base font-bold club-label text-slate-400 hover:text-slate-200';
+          }
+        });
+
+        // Shot Modes UI
+        document.querySelectorAll('.shot-btn').forEach(btn => {
+          const s = btn.dataset.shot;
+          if (s === state.shotMode) {
+            btn.className = 'shot-btn py-2 rounded-xl text-[10px] font-bold border transition bg-purple-500/20 text-purple-300 border-purple-500/60 shadow-lg shadow-purple-500/10';
+          } else {
+            btn.className = 'shot-btn py-2 rounded-xl text-[10px] font-bold border transition bg-slate-900/40 text-slate-400 border-slate-800 hover:bg-slate-800/60';
+          }
+        });
+
+        // Power Shot Buttons UI
+        document.querySelectorAll('.ps-btn').forEach(btn => {
+          const p = btn.dataset.ps;
+          if (p === state.psMode) {
+            btn.className = 'ps-btn py-2 rounded-xl text-xs font-bold border transition bg-emerald-500/20 text-emerald-300 border-emerald-500/60 shadow-lg shadow-emerald-500/10';
+          } else {
+            btn.className = 'ps-btn py-2 rounded-xl text-xs font-bold border transition bg-slate-900/40 text-slate-400 border-slate-800 hover:bg-slate-800/60';
+          }
+        });
+
+        // Course Inputs
+        pinDistanceInput.value = state.pinDistance;
+        elevationInput.value = state.elevation;
+        spinInput.value = state.spin;
+        spinSlider.value = state.spin;
+        ballSlopeInput.value = state.ballSlope.toFixed(1);
+        ballSlopeSlider.value = state.ballSlope;
+
+        if (Math.abs(state.ballSlope) < 0.1) {
+          slopeDirLabel.textContent = 'พื้นราบ';
+          slopeDirLabel.className = 'text-[11px] font-bold text-slate-400';
+        } else if (state.ballSlope < 0) {
+          slopeDirLabel.textContent = `เอียงซ้าย ${Math.abs(state.ballSlope).toFixed(1)}°`;
+          slopeDirLabel.className = 'text-[11px] font-bold text-rose-400';
+        } else {
+          slopeDirLabel.textContent = `เอียงขวา ${state.ballSlope.toFixed(1)}°`;
+          slopeDirLabel.className = 'text-[11px] font-bold text-sky-400';
+        }
+
+        // Wind Inputs
+        windSpeedInput.value = state.windSpeed;
+        windSpeedSlider.value = state.windSpeed;
+
+        const info = getWindInfo(state.compassDeg);
+        windZoneSelect.value = info.zone;
+        windAngleInput.value = Math.round(info.angleFromVertical * 10) / 10;
+        resWindType.textContent = info.label;
+        windArrowGroup.setAttribute('transform', `rotate(${state.compassDeg} 120 120)`);
+
+        // Calibration Inputs
+        el('calElevFactor').value = state.cal.elevFactor;
+        el('calWindPowerFactor').value = state.cal.windPowerFactor;
+        el('calHwiBase').value = state.cal.hwiBase;
+        el('calSlopeFactor').value = state.cal.slopeFactor;
+        el('calPsBonus').value = state.cal.psBonus;
+        el('calDegPerPB').value = state.cal.degPerPB;
+        el('calBsCarryOffset').value = state.cal.bsCarryOffset;
+        el('calBsWindMult').value = state.cal.bsWindMult;
+
+        calculate();
+      }
+
+      function calculate() {
+        const pinD = parseFloat(state.pinDistance) || 0;
+        const elev = parseFloat(state.elevation) || 0;
+        const slope = parseFloat(state.ballSlope) || 0;
+        const windS = parseFloat(state.windSpeed) || 0;
+        const spinVal = parseInt(state.spin) || 0;
+
+        // Base max yardage for selected club
+        const clubMaxBase = parseFloat(state.maxClubs[state.club]) || 230;
+        const loloBonus = parseInt(state.char.lolo) || 0;
+        const psUnit = parseFloat(state.cal.psBonus) || 10;
+
+        let maxReach = clubMaxBase;
+        if (state.psMode === '1') maxReach += psUnit + loloBonus;
+        else if (state.psMode === '2') maxReach += (psUnit * 2) + loloBonus;
+        else if (state.psMode === '15') maxReach += 15;
+
+        const rad = (state.compassDeg * Math.PI) / 180;
+        const cosW = Math.cos(rad);
+        const sinW = Math.sin(rad);
+
+        const elevEffect = elev * (parseFloat(state.cal.elevFactor) || 0.65);
+
+        let windFactor = parseFloat(state.cal.windPowerFactor) || 0.90;
+        if (state.shotMode === 'backspin' && state.club === '1W') {
+          windFactor *= (parseFloat(state.cal.bsWindMult) || 1.15);
+        }
+        const windPowerEffect = cosW * windS * windFactor;
+
+        let bsOffset = 0;
+        if (state.shotMode === 'backspin' && state.club === '1W') {
+          bsOffset = (parseFloat(state.cal.bsCarryOffset) || 4.0) + (spinVal * 0.1);
+        }
+
+        const requiredYard = pinD - elevEffect - windPowerEffect + bsOffset;
+        const gaugePct = (requiredYard / Math.max(1, maxReach)) * 100;
+
+        const baseHWI = parseFloat(state.cal.hwiBase) || 0.60;
+        const slopeEffect = slope * (parseFloat(state.cal.slopeFactor) || 0.25);
+        const crossDeflect = sinW * windS * baseHWI;
+
+        const totalPB = crossDeflect + slopeEffect;
+        const degPerPB = parseFloat(state.cal.degPerPB) || 0.45;
+        const totalDeg = totalPB * degPerPB;
+
+        resPowerYard.textContent = requiredYard.toFixed(2);
+        resGaugePct.textContent = `${gaugePct.toFixed(2)}%`;
+        clubBadge.textContent = `${state.club} · ${maxReach.toFixed(0)}y`;
+
+        const modeLabels = { backspin: 'Backspin', dunk: 'Dunk', tomahawk: 'Tomahawk', spike: 'Spike', cobra: 'Cobra' };
+        shotBadge.textContent = modeLabels[state.shotMode] || 'Normal';
+
+        if (Math.abs(totalDeg) < 0.005) {
+          resAimDir.textContent = 'ตรงกลาง';
+          resAimDir.className = 'text-xs font-bold text-slate-400';
+          resAimDeg.textContent = '0.00°';
+          resAimPB.textContent = '0.00';
+        } else if (totalDeg > 0) {
+          resAimDir.textContent = 'ขวา ▸';
+          resAimDir.className = 'text-xs font-bold text-sky-400';
+          resAimDeg.textContent = `${totalDeg.toFixed(2)}°`;
+          resAimPB.textContent = totalPB.toFixed(2);
+        } else {
+          resAimDir.textContent = '◂ ซ้าย';
+          resAimDir.className = 'text-xs font-bold text-rose-400';
+          resAimDeg.textContent = `${Math.abs(totalDeg).toFixed(2)}°`;
+          resAimPB.textContent = Math.abs(totalPB).toFixed(2);
+        }
+
+        const hText = `${elev >= 0 ? '+' : ''}${elev.toFixed(1)}m สูง ${-elevEffect >= 0 ? '+' : ''}${(-elevEffect).toFixed(1)}y`;
+        const wText = `ลม ${-windPowerEffect >= 0 ? '+' : ''}${(-windPowerEffect).toFixed(1)}y`;
+        const bsText = bsOffset !== 0 ? ` · BS +${bsOffset.toFixed(1)}y` : '';
+        resBreakdown.textContent = `${hText} · ${wText}${bsText}`;
+      }
+
+      // Character Drawer Toggle
+      const charToggleBtn = el('charToggleBtn');
+      const charDrawer = el('charDrawer');
+      const charChevron = el('charChevron');
+      const charToggleLabel = el('charToggleLabel');
+
+      charToggleBtn.addEventListener('click', () => {
+        const isHidden = charDrawer.classList.toggle('hidden');
+        charChevron.classList.toggle('rotate-180', isHidden);
+        charToggleLabel.firstChild.textContent = isHidden ? 'แสดง ' : 'ซ่อน ';
+      });
+
+      ['charPower', 'charRing', 'charLolo', 'charCard', 'charMascot'].forEach(id => {
+        el(id).addEventListener('input', (e) => {
+          const key = id.replace('char', '').toLowerCase();
+          state.char[key] = parseInt(e.target.value) || 0;
+          saveState();
+          updateCharDriveUI();
+          calculate();
+        });
+      });
+
+      // Compass Drag
+      function handleCompassInteraction(e) {
+        const rect = windCompass.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const rad = Math.atan2(clientX - cx, -(clientY - cy));
+        state.compassDeg = normalizeDeg((rad * 180) / Math.PI);
+        saveState();
+        updateUIFromState();
+      }
+
+      let isInteractingCompass = false;
+      windCompass.addEventListener('mousedown', (e) => { isInteractingCompass = true; handleCompassInteraction(e); });
+      window.addEventListener('mousemove', (e) => { if (isInteractingCompass) handleCompassInteraction(e); });
+      window.addEventListener('mouseup', () => { isInteractingCompass = false; });
+      windCompass.addEventListener('touchstart', (e) => { isInteractingCompass = true; handleCompassInteraction(e); }, { passive: true });
+      windCompass.addEventListener('touchmove', (e) => { if (isInteractingCompass) handleCompassInteraction(e); }, { passive: true });
+      windCompass.addEventListener('touchend', () => { isInteractingCompass = false; });
+
+      // Club Selection & Inputs
+      document.querySelectorAll('.club-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.tagName === 'INPUT') return;
+          state.club = card.dataset.club;
+          saveState();
+          updateUIFromState();
+        });
+        const input = card.querySelector('input');
+        if (input) {
+          input.addEventListener('input', () => {
+            state.maxClubs[card.dataset.club] = parseFloat(input.value) || 0;
+            saveState();
+            calculate();
+          });
+        }
+      });
+
+      // Shot Type Buttons
+      document.querySelectorAll('.shot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.shotMode = btn.dataset.shot;
+          saveState();
+          updateUIFromState();
+        });
+      });
+
+      // Power Shot Buttons
+      document.querySelectorAll('.ps-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.psMode = btn.dataset.ps;
+          saveState();
+          updateUIFromState();
+        });
+      });
+
+      // Spin Events
+      spinInput.addEventListener('input', (e) => {
+        state.spin = Math.max(0, Math.min(30, parseInt(e.target.value) || 0));
+        spinSlider.value = state.spin;
+        saveState();
+        calculate();
+      });
+      spinSlider.addEventListener('input', (e) => {
+        state.spin = parseInt(e.target.value) || 0;
+        spinInput.value = state.spin;
+        saveState();
+        calculate();
+      });
+      el('spinMinusBtn').addEventListener('click', () => {
+        state.spin = Math.max(0, (parseInt(state.spin) || 0) - 1);
+        saveState();
+        updateUIFromState();
+      });
+      el('spinPlusBtn').addEventListener('click', () => {
+        state.spin = Math.min(30, (parseInt(state.spin) || 0) + 1);
+        saveState();
+        updateUIFromState();
+      });
+
+      // Pin & Elevation
+      pinDistanceInput.addEventListener('input', (e) => { state.pinDistance = parseFloat(e.target.value) || 0; saveState(); calculate(); });
+      elevationInput.addEventListener('input', (e) => { state.elevation = parseFloat(e.target.value) || 0; saveState(); calculate(); });
+
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const step = parseFloat(btn.dataset.step);
+          const targetId = btn.dataset.target;
+          const targetEl = el(targetId);
+          const current = Math.round(((parseFloat(targetEl.value) || 0) + step) * 100) / 100;
+          targetEl.value = current;
+          state[targetId] = current;
+          saveState();
+          calculate();
+        });
+      });
+
+      // Slope
+      ballSlopeInput.addEventListener('input', (e) => { state.ballSlope = parseFloat(e.target.value) || 0; saveState(); updateUIFromState(); });
+      ballSlopeSlider.addEventListener('input', (e) => { state.ballSlope = parseFloat(e.target.value) || 0; saveState(); updateUIFromState(); });
+      el('slopeZeroBtn').addEventListener('click', () => { state.ballSlope = 0.0; saveState(); updateUIFromState(); });
+
+      // Wind
+      windSpeedInput.addEventListener('input', (e) => { state.windSpeed = parseFloat(e.target.value) || 0; saveState(); updateUIFromState(); });
+      windSpeedSlider.addEventListener('input', (e) => { state.windSpeed = parseFloat(e.target.value) || 0; saveState(); updateUIFromState(); });
+      windZoneSelect.addEventListener('change', (e) => { applyZoneAndAngle(e.target.value, windAngleInput.value); saveState(); updateUIFromState(); });
+      windAngleInput.addEventListener('input', (e) => { applyZoneAndAngle(windZoneSelect.value, e.target.value); saveState(); updateUIFromState(); });
+
+      document.querySelectorAll('.quick-angle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const a = parseFloat(btn.dataset.quickAngle);
+          windAngleInput.value = a;
+          applyZoneAndAngle(windZoneSelect.value, a);
+          saveState();
+          updateUIFromState();
+        });
+      });
+
+      // Calibration Drawer
+      const calToggleBtn = el('calToggleBtn');
+      const calDrawer = el('calDrawer');
+      const calChevron = el('calChevron');
+      calToggleBtn.addEventListener('click', () => {
+        calDrawer.classList.toggle('hidden');
+        calChevron.classList.toggle('rotate-180');
+      });
+
+      ['calElevFactor', 'calWindPowerFactor', 'calHwiBase', 'calSlopeFactor', 'calPsBonus', 'calDegPerPB', 'calBsCarryOffset', 'calBsWindMult'].forEach(id => {
+        el(id).addEventListener('input', (e) => {
+          const key = id.replace('cal', '').charAt(0).toLowerCase() + id.replace('cal', '').slice(1);
+          state.cal[key] = parseFloat(e.target.value) || 0;
+          saveState();
+          updateUIFromState();
+        });
+      });
+
+      el('calResetBtn').addEventListener('click', () => { state.cal = structuredClone(defaultState.cal); saveState(); updateUIFromState(); });
+      el('resetBtn').addEventListener('click', () => { state = structuredClone(zeroState); saveState(); updateUIFromState(); });
+
+      updateUIFromState();
+    })();
+  </script>
+</body>
+</html>
